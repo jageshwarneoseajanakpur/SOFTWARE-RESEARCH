@@ -1,15 +1,70 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVRC Staff Attendance v19</title>
-  <style>
-    body{font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px}
-    .box{max-width:820px;margin:0 auto 14px;background:#1e293b;padding:18px;border-radius:10px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-    input,select,button{padding:10px;border-radius:7px;border:1px solid #475569;font-size:14px}
-    input,select{background:#0f172a;color:#fff;flex:1;min-width:160px}
-    button{background:#22c55e;color:#052e16;font-weight:700;border:none;cursor:pointer}
-    .sec{background:#38bdf8;color:#082f49}
-    table{width:100%…
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVRC Attendance v19</title>
+<style>
+body{background:#0f172a;color:#fff;font-family:Arial;padding:20px;margin:0}
+.box{max-width:760px;margin:auto;background:#1e293b;padding:18px;border-radius:10px}
+input,select,button{padding:10px;margin:5px 0;border-radius:6px;border:0;font-size:15px}
+input,select{width:100%;background:#0f172a;color:#fff;box-sizing:border-box}
+button{background:#22c55e;color:#000;font-weight:bold;cursor:pointer;width:100%}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #334155;padding:8px;text-align:left}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>E.V. Repairing Centre Pvt.Ltd. — Bardibas - Gauridada (v19)</h2>
+  <div id="loginView">
+    <input id="u" placeholder="User ID (admin / evrc)">
+    <input id="p" type="password" placeholder="Password (9999 / 9898)">
+    <button onclick="doLogin()">Login</button>
+  </div>
+  <div id="appView" class="hide">
+    <div id="adminBox" class="hide">
+      <input id="fb" placeholder="Firebase URL (https://...firebaseio.com)">
+      <button onclick="saveFb()">Save Cloud URL</button>
+      <input id="sn" placeholder="Add Staff Name (Max 12)">
+      <button onclick="addStaff()">Add Staff</button>
+    </div>
+    <select id="sel"></select>
+    <select id="st"><option>Present</option><option>Absent</option><option>Half Day</option></select>
+    <button onclick="markAtt()">Mark Attendance</button>
+    <button onclick="doLogout()" style="background:#38bdf8;margin-top:10px">Logout</button>
+    <table><thead><tr><th>Time</th><th>Staff</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+<script>
+var data=JSON.parse(localStorage.getItem("evrc19")||'{"fb":"","staff":["Staff 1","Staff 2"],"logs":[]}');
+var role="";
+function save(){
+  localStorage.setItem("evrc19",JSON.stringify(data));
+  if(data.fb){var x=new XMLHttpRequest();x.open("PUT",data.fb.replace(/\/+$/,"")+"/evrc19.json",true);x.setRequestHeader("Content-Type","application/json");x.send(JSON.stringify(data));}
+}
+function doLogin(){
+  var u=document.getElementById("u").value.trim().toLowerCase(),p=document.getElementById("p").value.trim();
+  if((u=="admin"&&p=="9999")||(u=="evrc"&&p=="9898")){role=u;openApp();}else alert("Wrong ID/Password");
+}
+function doLogout(){role="";document.getElementById("appView").className="hide";document.getElementById("loginView").className="";}
+function openApp(){
+  document.getElementById("loginView").className="hide";
+  document.getElementById("appView").className="";
+  document.getElementById("adminBox").className=(role=="admin")?"":"hide";
+  document.getElementById("fb").value=data.fb||"";
+  draw();
+}
+function saveFb(){data.fb=document.getElementById("fb").value.trim();save();alert("Saved");}
+function addStaff(){if(data.staff.length>=12)return alert("Max 12");var n=document.getElementById("sn").value.trim();if(!n)return;data.staff.push(n);document.getElementById("sn").value="";save();draw();}
+function markAtt(){data.logs.unshift({t:new Date().toLocaleString(),s:document.getElementById("sel").value,st:document.getElementById("st").value});save();draw();}
+function draw(){
+  var h="";for(var i=0;i<data.staff.length;i++)h+="<option>"+data.staff[i]+"</option>";
+  document.getElementById("sel").innerHTML=h;
+  var r="";for(var j=0;j<data.logs.length;j++)r+="<tr><td>"+data.logs[j].t+"</td><td>"+data.logs[j].s+"</td><td>"+data.logs[j].st+"</td></tr>";
+  document.getElementById("tb").innerHTML=r;
+}
+</script>
+</body>
+</html>
