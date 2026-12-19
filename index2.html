@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>E.V. Repairing Centre - Staff Attendance System v19 (12-Staff Auto-Link)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .box { max-width: 760px; margin: 0 auto; background: #1e293b; border-radius: 14px; padding: 20px; border: 1px solid #334155; }
+    .brand { font-size: 13px; color: #93c5fd; margin-bottom: 4px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #334155; color: #e2e8f0; }
+    .badge.cloud { background: #14532d; color: #bbf7d0; }
+    h1, h2, h3 { margin: 0 0 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 15px; }
+    input, select { background: #0f172a; color: #f8fafc; flex: 1; min-width: 180px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.big { padding: 14px 16px; font-size: 16px; width: 100%; }
+    button.secondary { background: #475569; }
+    button.danger { background: #dc2626; }
+    button.success { background: #16a34a; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hidden { display: none; }
+    .preview-box { margin-top: 10px; display: flex; align-items: center; gap: 12px; background: #020617; padding: 12px; border-radius: 10px; border: 1px dashed #475569; }
+    .preview-box img { width: 92px; height: 92px; object-fit: cover; border-radius: 8px; background: #0f172a; }
+    .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0; font-size: 14px; line-height: 1.45; }
+    .err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+    .ok { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+    .info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-top: 12px; }
+    .staff-item { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+    .staff-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .hint { font-size: 13px; color: #cbd5e1; margin: 6px 0 10px; }
+    .rec-img { width: 100%; max-width: 240px; border-radius: 8px; margin-top: 6px; border: 1px solid #334155; }
+    .staff-rec-group { border-left: 3px solid #2563eb; padding-left: 10px; margin-top: 10px; }
+    .staff-rec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .compare-card { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 8px; text-align: center; }
+    .compare-card img { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; }
+    .match-box { margin-top: 12px; padding: 14px; border-radius: 10px; text-align: center; }
+    .match-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .match-score { font-size: 14px; opacity: 0.9; margin-bottom: 8px; }
+    .zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .zone-pill { background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 6px; font-size: 12px; }
+    .zone-pill strong { display: block; font-size: 15px; margin-top: 2px; }
+    .install-banner { background: #1e3a8a; border: 1px solid #3b82f6; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .link-box { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 12px; word-break: break-all; color: #93c5fd; margin-top: 6px; }
+    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+    .slot-pill { background: #1e293b; border: 1px solid #475569; border-radius: 8px; padding: 8px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="brand">
+      <span>E.V. Repairing Centre Pvt.Ltd. — Bardibas - Gauridada</span>
+      <span id="modeBadge" class="badge">Local Mode • v19 (Max 12 Staff)</span>
+    </div>
+
+    <div id="installBanner" class="install-banner">
+      <div style="font-size:13px;color:#dbeafe;">
+        <strong>Install App:</strong> On HTTPS Chrome, tap Install. On local storage, tap Chrome menu (⋮) → <strong>Add to Home screen</strong>.
+      </div>
+      <button id="installAppBtn" type="button" class="success" style="padding:8px 14px;font-size:13px;">Install App</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginView">
+      <h1>Login</h1>
+      <div class="row">
+        <input id="loginId" type="text" placeholder="Enter User ID (admin or evrc)" autocomplete="username" />
+        <input id="loginPass" type="password" placeholder="Enter Password" autocomplete="current-password" />
+        <button id="loginBtn" type="button">Login</button>
+      </div>
+      <div class="row" style="align-items:center;margin-bottom:8px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#cbd5e1;cursor:pointer;">
+          <input id="rememberMe" type="checkbox" checked style="min-width:auto;flex:none;width:18px;height:18px;" />
+          Stay logged in (Remember this device until Logout)
+        </label>
+      </div>
+      <div id="loginMsg" class="msg err hidden"></div>
+    </div>
+
+    <!-- EVRC LOGIN PHOTO GATE -->
+    <div id="loginPhotoView" class="hidden">
+      <div class="top">
+        <h2>EVRC Login Verification</h2>
+        <button id="cancelLoginPhotoBtn" type="button" class="secondary">Logout</button>
+      </div>
+      <div class="card">
+        <h3>Step 1: Take Your Login Photo to Unlock Attendance Sheet</h3>
+        <p class="hint">Capture your photo first. Once saved, the app will remember your session and open the Attendance Sheet.</p>
+        <div class="row">
+          <button id="loginCamBtn" type="button" class="big">📷 Open Camera & Take Login Photo</button>
+          <button id="loginGalleryBtn" type="button" class="secondary" style="width:100%;">🖼️ Choose Photo (Gallery)</button>
+          <input id="loginCamInput" type="file" accept="image/*" capture="user" class="hidden" />
+          <input id="loginGalleryInput" type="file" accept="image/*" class="hidden" />
+        </div>
+        <div class="preview-box">
+          <img id="loginPhotoPreview" alt="Login Photo Preview" class="hidden" />
+          <div style="flex:1;">
+            <div id="loginPhotoStatus" class="hint" style="margin:0 0 8px;">No login photo captured yet.</div>
+            <button id="confirmLoginPhotoBtn" type="button" class="success" style="width:100%;" disabled>✅ Continue to Attendance Sheet</button>
+          </div>
+        </div>
+        <div id="loginPhotoMsg" class="msg err hidden"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="adminView" class="hidden">
+      <div class="top">
+        <h2>Admin Panel (Up to 12 Staff)</h2>
+        <button id="logoutAdminBtn" type="button" class="secondary">Logout</button>
+      </div>
+
+      <div class="card">
+        <h3>WhatsApp Auto-Login Links (12 Staff Slots)</h3>
+        <p class="hint">Share a staff's personal link on WhatsApp. When they tap it, the app auto-logs in to EVRC mode and pre-selects their name.</p>
+        <div class="row">
+          <button id="copyAllLinksBtn" type="button" class="success">📋 Copy All 12 Staff WhatsApp Links</button>
+        </div>
+        <div id="staffLinksList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Add New Staff (Master Profile • Max 12)</h3>
+        <div class="row">
+          <input id="staffNameInput" type="text" placeholder="Enter Staff Name" />
+        </div>
+        <div class="row">
+          <button id="adminCamPhotoBtn" type="button" class="big">📷 Take Master Photo (Camera)</button>
+          <button id="adminGalleryPhotoBtn" type="button" class="secondary" style="width:100%;">🖼️ Choose Master Photo (Gallery)</button>
+          <input id="adminCamInput" type="file" accept="image/*" capture="user" class="hidden" />
+          <input id="adminGalleryInput" type="file" accept="image/*" class="hidden" />
+        </div>
+        <div class="preview-box">
+          <img id="masterPreview" alt="Master Photo Preview" class="hidden" />
+          <div style="flex:1;">
+            <div id="masterStatus" class="hint" style="margin:0 0 8px;">No master photo captured yet.</div>
+            <button id="saveStaffBtn" type="button" class="success" style="width:100%;">✅ OK / Save Staff</button>
+          </div>
+        </div>
+        <div id="adminMsg" class="msg hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3>Registered Staff (<span id="staffCountLabel">0</span>/12)</h3>
+        <div id="staffList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Attendance Records by Staff</h3>
+        <div class="row">
+          <select id="adminRecordStaffFilter">
+            <option value="ALL">All Staff</option>
+          </select>
+          <select id="rangeFilter">
+            <option value="30">Last 1 Month</option>
+            <option value="60">Last 2 Months</option>
+            <option value="90">Last 3 Months</option>
+            <option value="365" selected>Last 1 Year</option>
+          </select>
+          <button id="refreshCloudBtn" type="button" class="secondary">Refresh</button>
+          <button id="exportCsvBtn" type="button" class="secondary">Export CSV</button>
+        </div>
+        <div id="recordList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Firebase Cloud Setup (Sync All 12 Staff Phones)</h3>
+        <p class="hint">Paste your Firebase Realtime Database URL below so all 12 staff phones share the same staff list and attendance records.</p>
+        <div class="row">
+          <input id="firebaseUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+          <button id="saveCloudBtn" type="button" class="success">Connect Cloud</button>
+          <button id="clearCloudBtn" type="button" class="secondary">Switch to Local</button>
+        </div>
+        <div id="cloudMsg" class="msg hidden"></div>
+      </div>
+    </div>
+
+    <!-- STAFF / EVRC ATTENDANCE SHEET -->
+    <div id="staffView" class="hidden">
+      <div class="top">
+        <h2>EVRC Attendance Sheet (v19)</h2>
+        <button id="logoutStaffBtn" type="button" class="secondary">Logout</button>
+      </div>
+      <div class="card">
+        <div id="evrcVerifiedBadge" class="msg ok hidden" style="margin-top:0;"></div>
+        <h3>Select Staff Name & Verify Photo (35%+ Trial Mode)</h3>
+        <p class="hint" style="margin-top:0;">Supports up to <strong>12 Staff</strong> • Auto-login via WhatsApp link • <strong>35%+</strong> threshold.</p>
+        <div class="row">
+          <select id="staffSelect"></select>
+          <select id="attType">
+            <option value="Check-In">Check-In</option>
+            <option value="Check-Out">Check-Out</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="staffCamPhotoBtn" type="button" class="big">📷 Open Camera & Take Photo</button>
+          <button id="staffGalleryPhotoBtn" type="button" class="secondary" style="width:100%;">🖼️ Choose Photo (Gallery)</button>
+          <input id="staffCamInput" type="file" accept="image/*" capture="user" class="hidden" />
+          <input id="staffGalleryInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div id="compareSection" class="compare-grid hidden">
+          <div class="compare-card">
+            <div class="hint" style="margin:0 0 4px;">Master Photo</div>
+            <img id="compareMasterImg" alt="Master" />
+          </div>
+          <div class="compare-card">
+            <div class="hint" style="margin:0 0 4px;">Your Photo</div>
+            <img id="compareLiveImg" alt="Current" />
+          </div>
+        </div>
+
+        <div id="checkingBox" class="msg info hidden"></div>
+
+        <div id="matchResultBox" class="match-box hidden">
+          <div id="matchTitle" class="match-title"></div>
+          <div id="matchScore" class="match-score"></div>
+          <div id="zoneGrid" class="zone-grid hidden">
+            <div class="zone-pill">Eyes<strong id="eyeScore">-</strong></div>
+            <div class="zone-pill">Full Face<strong id="faceScore">-</strong></div>
+            <div class="zone-pill">Mouth<strong id="mouthScore">-</strong></div>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <button id="saveAttendanceBtn" type="button" class="success hidden" style="flex:1;">✅ OK / Save Attendance</button>
+            <button id="tryAgainBtn" type="button" class="danger hidden" style="flex:1;">🔁 Try Again (Opens Camera)</button>
+          </div>
+        </div>
+
+        <div id="staffMsg" class="msg hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="workCanvas" class="hidden"></canvas>
+  <canvas id="cmpCanvasA" class="hidden"></canvas>
+  <canvas id="cmpCanvasB" class="hidden"></canvas>
+
+  <script>
+    const STORAGE_STAFF = "ev_att_staff_v1";
+    const STORAGE_LOGS = "ev_att_logs_v1";
+    const STORAGE_FIREBASE_URL = "ev_att_firebase_url_v1";
+    const STORAGE_SESSION = "ev_att_session_role_v1";
+    const STORAGE_EVRC_PHOTO = "ev_att_evrc_login_photo_v1";
+    const STORAGE_LAST_STAFF = "ev_att_last_staff_id_v1";
+    const MAX_STAFF = 12;
+    const MATCH_THRESHOLD = 35;
+    const CAPTURE_WIDTH = 640;
+    const CAPTURE_QUALITY = 0.72;
+
+    let masterPhotoData = "";
+    let staffPhotoData = "";
+    let pendingLoginPhotoData = "";
+    let pendingRemember = true;
+    let lastMatchOk = false;
+    let lastMatchScore = 0;
+    let deferredInstallPrompt = null;
+    let urlPresetStaffId = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("installAppBtn").textContent = "Install App";
+    });
+
+    $("installAppBtn").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!isSecure) {
+        alert("Direct app install requires HTTPS. Open Chrome menu (⋮) → Add to Home screen, or host on Netlify Drop / GitHub Pages for one-tap Install.");
+      } else {
+        alert("Open Chrome menu (⋮) → Add to Home screen / Install app to install on your phone.");
+      }
+    });
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    function loadJSON(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+      catch { return false; }
+    }
+    function getCloudUrl() {
+      const raw = (localStorage.getItem(STORAGE_FIREBASE_URL) || "").trim();
+      return raw ? raw.replace(/\/+$/, "") : "";
+    }
+    function updateModeBadge() {
+      const badge = $("modeBadge");
+      if (getCloudUrl()) {
+        badge.textContent = "Cloud Mode • v19 (Max 12 Staff)";
+        badge.className = "badge cloud";
+      } else {
+        badge.textContent = "Local Mode • v19 (Max 12 Staff)";
+        badge.className = "badge";
+      }
+    }
+    function showMsg(el, text, type = "ok") {
+      el.textContent = text;
+      el.className = "msg " + type;
+      el.classList.remove("hidden");
+    }
+    function resetStaffMatchUI() {
+      staffPhotoData = "";
+      lastMatchOk = false;
+      lastMatchScore = 0;
+      $("compareSection").classList.add("hidden");
+      $("checkingBox").classList.add("hidden");
+      $("matchResultBox").classList.add("hidden");
+      $("zoneGrid").classList.add("hidden");
+      $("saveAttendanceBtn").classList.add("hidden");
+      $("tryAgainBtn").classList.add("hidden");
+      $("staffMsg").classList.add("hidden");
+    }
+    function showView(name) {
+      resetStaffMatchUI();
+      $("loginView").classList.add("hidden");
+      $("loginPhotoView").classList.add("hidden");
+      $("adminView").classList.add("hidden");
+      $("staffView").classList.add("hidden");
+      $(name).classList.remove("hidden");
+      updateModeBadge();
+    }
+    function setMasterPhoto(dataUrl, labelText) {
+      masterPhotoData = dataUrl;
+      const img = $("masterPreview");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+      $("masterStatus").textContent = labelText;
+    }
+
+    async function cloudGet(path) {
+      const base = getCloudUrl();
+      if (!base) return null;
+      const res = await fetch(`${base}/${path}.json`);
+      if (!res.ok) throw new Error("Firebase GET failed (" + res.status + ")");
+      return res.json();
+    }
+    async function cloudPut(path, data) {
+      const base = getCloudUrl();
+      if (!base) return null;
+      const res = await fetch(`${base}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("Firebase PUT failed (" + res.status + ")");
+      return res.json();
+    }
+    async function getStaffList() {
+      if (getCloudUrl()) {
+        try {
+          const data = await cloudGet("staff");
+          if (Array.isArray(data)) { saveJSON(STORAGE_STAFF, data); return data; }
+          if (data && typeof data === "object") {
+            const arr = Object.values(data);
+            saveJSON(STORAGE_STAFF, arr);
+            return arr;
+          }
+          return [];
+        } catch {
+          return loadJSON(STORAGE_STAFF, []);
+        }
+      }
+      return loadJSON(STORAGE_STAFF, []);
+    }
+    async function saveStaffList(arr) {
+      saveJSON(STORAGE_STAFF, arr);
+      if (getCloudUrl()) await cloudPut("staff", arr);
+    }
+    async function getLogsList() {
+      if (getCloudUrl()) {
+        try {
+          const data = await cloudGet("logs");
+          if (Array.isArray(data)) { saveJSON(STORAGE_LOGS, data); return data; }
+          if (data && typeof data === "object") {
+            const arr = Object.values(data);
+            saveJSON(STORAGE_LOGS, arr);
+            return arr;
+          }
+          return [];
+        } catch {
+          return loadJSON(STORAGE_LOGS, []);
+        }
+      }
+      return loadJSON(STORAGE_LOGS, []);
+    }
+    async function saveLogsList(arr) {
+      saveJSON(STORAGE_LOGS, arr);
+      if (getCloudUrl()) await cloudPut("logs", arr);
+    }
+
+    function buildStaffShareLink(slotIndex, staffId) {
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      const param = staffId ? `staffId=${encodeURIComponent(staffId)}` : `slot=${slotIndex}`;
+      return `${baseUrl}?auto=evrc&${param}`;
+    }
+
+    async function renderStaffLinks(staff) {
+      const list = staff || await getStaffList();
+      const items = [];
+      for (let i = 0; i < MAX_STAFF; i++) {
+        const s = list[i];
+        const label = s ? `${i + 1}. ${s.name}` : `${i + 1}. Empty Slot`;
+        const link = buildStaffShareLink(i + 1, s ? s.id : "");
+        items.push(`
+          <div class="slot-pill">
+            <strong>${label}</strong>
+            <div class="link-box">${link}</div>
+            <div class="row" style="margin:6px 0 0;">
+              <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;" onclick="copyLink('${link.replace(/'/g, "\'")}')">Copy</button>
+            </div>
+          </div>
+        `);
+      }
+      $("staffLinksList").innerHTML = `<div class="slot-grid">${items.join("")}</div>`;
+    }
+
+    window.copyLink = async (text) => {
+      try { await navigator.clipboard.writeText(text); alert("WhatsApp link copied!"); }
+      catch { prompt("Copy this WhatsApp link:", text); }
+    };
+
+    $("copyAllLinksBtn").addEventListener("click", async () => {
+      const staff = await getStaffList();
+      const lines = [];
+      for (let i = 0; i < MAX_STAFF; i++) {
+        const s = staff[i];
+        const name = s ? s.name : `Staff Slot ${i + 1}`;
+        lines.push(`${name}: ${buildStaffShareLink(i + 1, s ? s.id : "")}`);
+      }
+      const allText = lines.join("\n");
+      try { await navigator.clipboard.writeText(allText); alert("All 12 staff WhatsApp links copied!"); }
+      catch { prompt("Copy all 12 links:", allText); }
+    });
+
+    function drawWatermark(ctx, w, h, text) {
+      if (!text) return;
+      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.fillRect(0, h - 46, w, 46);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "18px sans-serif";
+      ctx.fillText(text, 12, h - 16);
+    }
+
+    function processImageFile(file, watermarkText, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = $("workCanvas");
+          const w = Math.min(CAPTURE_WIDTH, img.width || CAPTURE_WIDTH);
+          const h = Math.max(360, Math.round((img.height || 480) * (w / (img.width || 640))));
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          drawWatermark(ctx, w, h, watermarkText);
+          callback(canvas.toDataURL("image/jpeg", CAPTURE_QUALITY), canvas);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function comparePhotosFastTrial(dataUrlA, dataUrlB) {
+      return new Promise((resolve) => {
+        const imgA = new Image();
+        const imgB = new Image();
+        let loaded = 0;
+        function done() {
+          loaded++;
+          if (loaded < 2) return;
+          const size = 96;
+          const cA = $("cmpCanvasA"), cB = $("cmpCanvasB");
+          cA.width = cB.width = size;
+          cA.height = cB.height = size;
+          const ctxA = cA.getContext("2d", { willReadFrequently: true });
+          const ctxB = cB.getContext("2d", { willReadFrequently: true });
+
+          function getNorm(ctx, img) {
+            const minSide = Math.min(img.width, img.height);
+            const cropSize = minSide * 0.85;
+            const sx = (img.width - cropSize) / 2;
+            const sy = Math.max(0, (img.height - cropSize) * 0.28);
+            ctx.clearRect(0, 0, size, size);
+            ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, size, size);
+            const rgba = ctx.getImageData(0, 0, size, size).data;
+            const gray = new Float32Array(size * size);
+            let mean = 0;
+            for (let i = 0, p = 0; i < rgba.length; i += 4, p++) {
+              const g = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
+              gray[p] = g;
+              mean += g;
+            }
+            mean /= gray.length;
+            let std = 0;
+            for (let p = 0; p < gray.length; p++) {
+              const d = gray[p] - mean;
+              std += d * d;
+            }
+            std = Math.sqrt(std / gray.length) || 1;
+            const norm = new Float32Array(gray.length);
+            for (let p = 0; p < gray.length; p++) norm[p] = (gray[p] - mean) / std;
+            return norm;
+          }
+
+          function scoreRegion(gA, gB, yStart, yEnd, xStart, xEnd) {
+            let dot = 0, magA = 0, magB = 0, diffSum = 0, count = 0;
+            for (let y = yStart; y < yEnd; y++) {
+              const row = y * size;
+              for (let x = xStart; x < xEnd; x++) {
+                const idx = row + x;
+                const a = gA[idx], b = gB[idx];
+                dot += a * b;
+                magA += a * a;
+                magB += b * b;
+                diffSum += Math.min(1, Math.abs(a - b) * 0.22);
+                count++;
+              }
+            }
+            const cosine = (magA && magB) ? Math.max(0, dot / Math.sqrt(magA * magB)) : 0;
+            const pixelSim = 1 - (diffSum / (count || 1));
+            const raw = Math.max(0, Math.min(1, cosine * 0.45 + pixelSim * 0.55));
+            return Math.round(raw * 100);
+          }
+
+          const gA = getNorm(ctxA, imgA);
+          const gB = getNorm(ctxB, imgB);
+
+          const eyes = scoreRegion(gA, gB, 20, 48, 12, 84);
+          const mouth = scoreRegion(gA, gB, 58, 88, 18, 78);
+          const fullFace = scoreRegion(gA, gB, 8, 88, 8, 88);
+
+          const total = Math.round(eyes * 0.35 + mouth * 0.25 + fullFace * 0.40);
+          resolve({ total, eyes, fullFace, mouth });
+        }
+        imgA.onload = done;
+        imgB.onload = done;
+        imgA.onerror = () => resolve({ total: 0, eyes: 0, fullFace: 0, mouth: 0 });
+        imgB.onerror = () => resolve({ total: 0, eyes: 0, fullFace: 0, mouth: 0 });
+        imgA.src = dataUrlA;
+        imgB.src = dataUrlB;
+      });
+    }
+
+    function doLogin(id, pass, remember) {
+      pendingRemember = remember;
+      if (id === "admin" && pass === "9999") {
+        $("loginMsg").classList.add("hidden");
+        if (remember) localStorage.setItem(STORAGE_SESSION, "admin");
+        else localStorage.removeItem(STORAGE_SESSION);
+        showView("adminView");
+        $("firebaseUrlInput").value = getCloudUrl();
+        renderAdmin();
+      } else if (id === "evrc" && pass === "9898") {
+        $("loginMsg").classList.add("hidden");
+        pendingLoginPhotoData = "";
+        $("loginPhotoPreview").classList.add("hidden");
+        $("loginPhotoStatus").textContent = "No login photo captured yet.";
+        $("confirmLoginPhotoBtn").disabled = true;
+        $("loginPhotoMsg").classList.add("hidden");
+        showView("loginPhotoView");
+        $("loginCamInput").value = "";
+        $("loginCamInput").click();
+      } else {
+        showMsg($("loginMsg"), "Invalid ID or password.", "err");
+      }
+    }
+
+    $("loginBtn").addEventListener("click", () => {
+      const id = ($("loginId").value || "").trim().toLowerCase();
+      const pass = ($("loginPass").value || "").trim();
+      const remember = $("rememberMe").checked;
+      doLogin(id, pass, remember);
+    });
+
+    $("loginCamBtn").addEventListener("click", () => { $("loginCamInput").value = ""; $("loginCamInput").click(); });
+    $("loginGalleryBtn").addEventListener("click", () => { $("loginGalleryInput").value = ""; $("loginGalleryInput").click(); });
+
+    function handleLoginPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const stamp = new Date().toLocaleString("en-GB");
+      processImageFile(file, `EVRC Login | ${stamp}`, (photo) => {
+        pendingLoginPhotoData = photo;
+        const img = $("loginPhotoPreview");
+        img.src = photo;
+        img.classList.remove("hidden");
+        $("loginPhotoStatus").textContent = "Login photo captured (" + stamp + ").";
+        $("confirmLoginPhotoBtn").disabled = false;
+        $("loginPhotoMsg").classList.add("hidden");
+      });
+    }
+    $("loginCamInput").addEventListener("change", handleLoginPhoto);
+    $("loginGalleryInput").addEventListener("change", handleLoginPhoto);
+
+    $("confirmLoginPhotoBtn").addEventListener("click", () => {
+      if (!pendingLoginPhotoData) {
+        showMsg($("loginPhotoMsg"), "Please capture a photo first.", "err");
+        return;
+      }
+      if (pendingRemember) {
+        localStorage.setItem(STORAGE_SESSION, "evrc");
+        localStorage.setItem(STORAGE_EVRC_PHOTO, pendingLoginPhotoData);
+      } else {
+        localStorage.removeItem(STORAGE_SESSION);
+      }
+      openEvrcSheet(pendingLoginPhotoData);
+    });
+
+    function openEvrcSheet(photoData) {
+      showView("staffView");
+      const badge = $("evrcVerifiedBadge");
+      badge.textContent = photoData
+        ? "EVRC Auto-Logged In & Remembered on this device."
+        : "EVRC Auto-Login Link Active (Up to 12 Staff).";
+      badge.classList.remove("hidden");
+      renderStaffSelect();
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_SESSION);
+      localStorage.removeItem(STORAGE_EVRC_PHOTO);
+      pendingLoginPhotoData = "";
+      $("loginId").value = "";
+      $("loginPass").value = "";
+      showView("loginView");
+    }
+
+    $("cancelLoginPhotoBtn").addEventListener("click", logout);
+    $("logoutAdminBtn").addEventListener("click", logout);
+    $("logoutStaffBtn").addEventListener("click", logout);
+
+    $("adminCamPhotoBtn").addEventListener("click", () => { $("adminCamInput").value = ""; $("adminCamInput").click(); });
+    $("adminGalleryPhotoBtn").addEventListener("click", () => { $("adminGalleryInput").value = ""; $("adminGalleryInput").click(); });
+
+    function handleAdminPhotoChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      processImageFile(file, "", (photo) => {
+        setMasterPhoto(photo, "Master photo is ready. Click '✅ OK / Save Staff'.");
+        showMsg($("adminMsg"), "Master photo is ready.", "ok");
+      });
+    }
+    $("adminCamInput").addEventListener("change", handleAdminPhotoChange);
+    $("adminGalleryInput").addEventListener("change", handleAdminPhotoChange);
+
+    $("saveStaffBtn").addEventListener("click", async () => {
+      const name = ($("staffNameInput").value || "").trim();
+      if (!name) return showMsg($("adminMsg"), "Please enter staff name.", "err");
+      if (!masterPhotoData) return showMsg($("adminMsg"), "Please take or choose a master photo first.", "err");
+      const staff = await getStaffList();
+      if (staff.length >= MAX_STAFF) {
+        return showMsg($("adminMsg"), `Maximum ${MAX_STAFF} staff allowed. Delete one to add another.`, "err");
+      }
+      staff.push({ id: Date.now(), name, photo: masterPhotoData });
+      try { await saveStaffList(staff); }
+      catch (e) { return showMsg($("adminMsg"), "Save failed: " + e.message, "err"); }
+      $("staffNameInput").value = "";
+      masterPhotoData = "";
+      $("masterPreview").classList.add("hidden");
+      $("masterStatus").textContent = "No master photo captured yet.";
+      showMsg($("adminMsg"), name + " master profile saved.", "ok");
+      renderAdmin();
+    });
+
+    async function renderAdmin() {
+      const staff = await getStaffList();
+      $("staffCountLabel").textContent = String(staff.length);
+      renderStaffLinks(staff);
+      $("staffList").innerHTML = staff.length ? staff.map((s, i) => `
+        <div class="card staff-item">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${s.photo}" alt="${s.name}" />
+            <strong>${i + 1}. ${s.name}</strong>
+          </div>
+          <button type="button" class="danger" onclick="deleteStaff(${i})">Delete</button>
+        </div>
+      `).join("") : "<p>No staff registered yet (0/12).</p>";
+
+      const currentFilter = $("adminRecordStaffFilter").value || "ALL";
+      $("adminRecordStaffFilter").innerHTML = `<option value="ALL">All Staff</option>` +
+        staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      if (staff.some(s => String(s.id) === currentFilter)) {
+        $("adminRecordStaffFilter").value = currentFilter;
+      }
+      renderRecords();
+    }
+
+    window.deleteStaff = async (idx) => {
+      const staff = await getStaffList();
+      staff.splice(idx, 1);
+      try { await saveStaffList(staff); }
+      catch (e) { showMsg($("adminMsg"), "Delete failed: " + e.message, "err"); }
+      renderAdmin();
+    };
+
+    async function renderRecords() {
+      const days = Number($("rangeFilter").value || 365);
+      const filterStaffId = $("adminRecordStaffFilter").value || "ALL";
+      const cutoff = Date.now() - days * 86400000;
+      let logs = (await getLogsList()).filter(r => r.ts >= cutoff);
+      if (filterStaffId !== "ALL") logs = logs.filter(r => String(r.staffId || "") === filterStaffId);
+      $("recordList").innerHTML = logs.length ? logs.slice().reverse().map(r => `
+        <div class="card staff-rec-group">
+          <div class="staff-rec-head">
+            <strong>${r.name}</strong>
+            <span class="badge">${r.type} • ${r.matchScore ? r.matchScore + "% Match" : "Verified"}</span>
+          </div>
+          <div class="hint" style="margin:4px 0;">${r.stamp}</div>
+          ${r.photo ? `<img class="rec-img" src="${r.photo}" alt="${r.name}" />` : ""}
+        </div>
+      `).join("") : "<p>No records found for this period.</p>";
+    }
+
+    $("rangeFilter").addEventListener("change", renderRecords);
+    $("adminRecordStaffFilter").addEventListener("change", renderRecords);
+    $("refreshCloudBtn").addEventListener("click", renderAdmin);
+
+    $("saveCloudBtn").addEventListener("click", async () => {
+      const url = ($("firebaseUrlInput").value || "").trim().replace(/\/+$/, "");
+      if (!url.startsWith("https://")) return showMsg($("cloudMsg"), "Please enter a valid https:// Firebase URL.", "err");
+      localStorage.setItem(STORAGE_FIREBASE_URL, url);
+      updateModeBadge();
+      showMsg($("cloudMsg"), "Cloud Mode enabled!", "ok");
+      renderAdmin();
+    });
+
+    $("clearCloudBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_FIREBASE_URL);
+      $("firebaseUrlInput").value = "";
+      updateModeBadge();
+      showMsg($("cloudMsg"), "Switched to Local Mode.", "ok");
+      renderAdmin();
+    });
+
+    $("exportCsvBtn").addEventListener("click", async () => {
+      const logs = await getLogsList();
+      const rows = ["StaffID,Name,Type,MatchScore,Timestamp", ...logs.map(r => `"${r.staffId || ""}","${r.name}","${r.type}","${r.matchScore || ""}","${r.stamp}"`)];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "attendance_records.csv";
+      a.click();
+    });
+
+    async function renderStaffSelect() {
+      const staff = await getStaffList();
+      $("staffSelect").innerHTML = staff.length
+        ? staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("")
+        : `<option value="">Add staff from Admin Panel first</option>`;
+      const targetId = urlPresetStaffId || localStorage.getItem(STORAGE_LAST_STAFF);
+      if (targetId && staff.some(s => String(s.id) === String(targetId))) {
+        $("staffSelect").value = String(targetId);
+        localStorage.setItem(STORAGE_LAST_STAFF, String(targetId));
+      }
+      resetStaffMatchUI();
+    }
+
+    $("staffSelect").addEventListener("change", () => {
+      localStorage.setItem(STORAGE_LAST_STAFF, $("staffSelect").value || "");
+      resetStaffMatchUI();
+    });
+
+    function openStaffCamera() {
+      if (!$("staffSelect").value) {
+        showMsg($("staffMsg"), "Please select your name first.", "err");
+        return;
+      }
+      $("staffCamInput").value = "";
+      $("staffCamInput").click();
+    }
+
+    $("staffCamPhotoBtn").addEventListener("click", openStaffCamera);
+    $("staffGalleryPhotoBtn").addEventListener("click", () => {
+      if (!$("staffSelect").value) return showMsg($("staffMsg"), "Please select your name first.", "err");
+      $("staffGalleryInput").value = "";
+      $("staffGalleryInput").click();
+    });
+
+    $("tryAgainBtn").addEventListener("click", () => {
+      resetStaffMatchUI();
+      showMsg($("staffMsg"), "Opening camera to try again...", "info");
+      openStaffCamera();
+    });
+
+    async function handleStaffPhotoChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const staff = await getStaffList();
+      const selected = staff.find(s => String(s.id) === $("staffSelect").value);
+      if (!selected) return showMsg($("staffMsg"), "Please select a valid staff member.", "err");
+
+      resetStaffMatchUI();
+      const stamp = new Date().toLocaleString("en-GB");
+      const watermark = `${selected.name} | ${$("attType").value} | ${stamp}`;
+
+      showMsg($("checkingBox"), "Checking photo (35%+ required)...", "info");
+      const startTime = performance.now();
+
+      processImageFile(file, "", async (rawPhoto) => {
+        $("compareMasterImg").src = selected.photo;
+        $("compareLiveImg").src = rawPhoto;
+        $("compareSection").classList.remove("hidden");
+
+        const result = await comparePhotosFastTrial(selected.photo, rawPhoto);
+        const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(2);
+
+        $("checkingBox").classList.add("hidden");
+        lastMatchScore = result.total;
+        lastMatchOk = result.total >= MATCH_THRESHOLD;
+
+        $("eyeScore").textContent = result.eyes + "%";
+        $("faceScore").textContent = result.fullFace + "%";
+        $("mouthScore").textContent = result.mouth + "%";
+        $("zoneGrid").classList.remove("hidden");
+
+        const box = $("matchResultBox");
+        box.classList.remove("hidden");
+
+        if (lastMatchOk) {
+          box.className = "match-box ok";
+          $("matchTitle").textContent = "✅ MATCHED (35%+)";
+          $("matchScore").textContent = `Overall with ${selected.name}: ${result.total}% • Time: ${elapsedSec}s`;
+          processImageFile(file, watermark, (wmPhoto) => { staffPhotoData = wmPhoto; });
+          $("saveAttendanceBtn").classList.remove("hidden");
+          $("tryAgainBtn").classList.remove("hidden");
+        } else {
+          box.className = "match-box err";
+          $("matchTitle").textContent = "❌ NOT MATCH (< 35%)";
+          $("matchScore").textContent = `Overall with ${selected.name}: ${result.total}% (Required: ${MATCH_THRESHOLD}%+) • Time: ${elapsedSec}s`;
+          staffPhotoData = "";
+          $("saveAttendanceBtn").classList.add("hidden");
+          $("tryAgainBtn").classList.remove("hidden");
+        }
+      });
+    }
+
+    $("staffCamInput").addEventListener("change", handleStaffPhotoChange);
+    $("staffGalleryInput").addEventListener("change", handleStaffPhotoChange);
+
+    $("saveAttendanceBtn").addEventListener("click", async () => {
+      if (!lastMatchOk || !staffPhotoData || lastMatchScore < MATCH_THRESHOLD) {
+        return showMsg($("staffMsg"), "Match must be 35% or above to save attendance.", "err");
+      }
+      const staff = await getStaffList();
+      const selected = staff.find(s => String(s.id) === $("staffSelect").value);
+      if (!selected) return showMsg($("staffMsg"), "Please select a valid staff member.", "err");
+
+      const stamp = new Date().toLocaleString("en-GB");
+      const logs = await getLogsList();
+      logs.push({
+        staffId: selected.id,
+        name: selected.name,
+        type: $("attType").value,
+        matchScore: lastMatchScore,
+        stamp,
+        ts: Date.now(),
+        photo: staffPhotoData
+      });
+      try { await saveLogsList(logs); }
+      catch (e) { return showMsg($("staffMsg"), "Save failed: " + e.message, "err"); }
+      resetStaffMatchUI();
+      showMsg($("staffMsg"), `✅ ${selected.name} — ${$("attType").value} saved at ${stamp} (${lastMatchScore}% match).`, "ok");
+    });
+
+    (function initSession() {
+      updateModeBadge();
+      const params = new URLSearchParams(window.location.search);
+      const autoRole = (params.get("auto") || "").toLowerCase();
+      urlPresetStaffId = params.get("staffId") || "";
+
+      if (autoRole === "evrc") {
+        localStorage.setItem(STORAGE_SESSION, "evrc");
+        if (urlPresetStaffId) localStorage.setItem(STORAGE_LAST_STAFF, urlPresetStaffId);
+        openEvrcSheet(localStorage.getItem(STORAGE_EVRC_PHOTO) || "auto-link");
+        return;
+      }
+
+      const savedRole = localStorage.getItem(STORAGE_SESSION);
+      if (savedRole === "admin") {
+        showView("adminView");
+        $("firebaseUrlInput").value = getCloudUrl();
+        renderAdmin();
+      } else if (savedRole === "evrc") {
+        const savedPhoto = localStorage.getItem(STORAGE_EVRC_PHOTO) || "";
+        openEvrcSheet(savedPhoto);
+      } else {
+        showView("loginView");
+      }
+    })();
+  </script>
+</body>
+</html>
